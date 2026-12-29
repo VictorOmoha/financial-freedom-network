@@ -17,7 +17,22 @@ STATES = [('north-carolina', 'North Carolina', 'NC'), ('maryland', 'Maryland', '
 e = html.escape
 
 # ------------------------------------------------------------------ shared pieces
-def head(title, desc, path, og='og-default.jpg', extra_ld=None, noindex=False):
+NAV = [('home', '/', 'Home'), ('coverage', '/coverage', 'Coverage'), ('about', '/about', 'About'),
+       ('estimate', '/estimate', 'Calculator'), ('faq', '/faq', 'FAQ')]
+
+def nav_html(current):
+    # current: nav key of this page; 'coverage-section' marks Coverage on product and state pages
+    out = []
+    for key, href, label in NAV:
+        cur = ''
+        if key == current:
+            cur = ' aria-current="page"'
+        elif current == 'coverage-section' and key == 'coverage':
+            cur = ' aria-current="true"'
+        out.append(f'<a href="{href}"{cur}>{label}</a>')
+    return ''.join(out)
+
+def head(title, desc, path, og='og-default.jpg', extra_ld=None, noindex=False, current=''):
     ld = [{
         '@context': 'https://schema.org', '@type': 'InsuranceAgency', 'name': BIZ,
         'url': SITE_URL + '/', 'image': SITE_URL + '/images/yemi-hero.jpg',
@@ -60,9 +75,10 @@ def head(title, desc, path, og='og-default.jpg', extra_ld=None, noindex=False):
 <header class="site-head">
   <div class="shell head-row">
     <a class="wordmark" href="/">Financial Freedom<span>Network</span></a>
-    <nav class="nav" aria-label="Main"><a href="/#coverage">Coverage</a><a href="/estimate">Coverage calculator</a><a href="/#about">About Yemi</a><a href="/#faq">Questions</a></nav>
+    <nav class="nav" id="mainNav" aria-label="Main">{nav_html(current)}</nav>
     <a class="head-call hidden" data-call href="#">Call <span data-phone-text></span></a>
     <a class="head-cta" href="#quote">Get my quote</a>
+    <button class="menu-btn" type="button" aria-controls="mainNav" aria-expanded="false"><span class="menu-open-label">Menu</span><span class="menu-close-label">Close</span></button>
   </div>
 </header>
 <main>
@@ -77,8 +93,9 @@ def foot():
     <div><a class="wordmark light" href="/">Financial Freedom<span>Network</span></a>
       <p>{AGENT}<br>Licensed in North Carolina, Maryland and Texas</p>
       <p><a class="hidden" data-call href="#" style="color:#fff;text-decoration:none"><span data-phone-text></span></a></p></div>
-    <div class="foot-links"><strong>Coverage</strong>{prods}<a href="/estimate">Coverage calculator</a></div>
-    <div class="foot-links"><strong>States</strong>{sts}<a href="/quote">Request a quote</a><a href="/privacy">Privacy policy</a></div>
+    <div class="foot-links"><strong>Pages</strong><a href="/">Home</a><a href="/coverage">Coverage</a><a href="/about">About Yemi</a><a href="/estimate">Coverage calculator</a><a href="/faq">FAQ</a><a href="/quote">Request a quote</a></div>
+    <div class="foot-links"><strong>Coverage</strong>{prods}</div>
+    <div class="foot-links"><strong>States</strong>{sts}<a href="/privacy">Privacy policy</a></div>
   </div>
   <div class="shell disclaimer">
     <p>This site is for general information only and does not guarantee coverage. Policy availability, eligibility, features and pricing vary by insurance company and by state. Calculator results are general estimates, not quotes. Indexed Universal Life cash values are subject to policy terms, fees and caps. Annuity guarantees are backed by the issuing insurer. Nothing on this site is tax or legal advice.</p>
@@ -326,6 +343,58 @@ def offer_list():
     lis = ''.join(f'<li class="reveal"><a class="row-link" href="/{s}"><span class="idx">{i}</span><div><h3>{n}</h3><p class="for">{f}</p></div><p>{t}</p><span class="go" aria-hidden="true">&rarr;</span></a></li>' for i, n, f, t, s in items)
     return f'<ol class="offer-list">{lis}</ol>'
 
+COVERAGE_ITEMS = [
+    ('01', 'Indexed Universal Life', 'For parents and breadwinners who want permanent coverage.', 'A policy that lasts your whole life and builds cash value. Growth is tied to a market index, with a floor so a bad year in the market does not reduce what you have built.', 'indexed-universal-life'),
+    ('02', 'Final Expense', 'For seniors who do not want to leave a bill behind.', 'A smaller, simpler policy for funeral costs, medical bills and other end of life expenses, so your family is not paying out of pocket. Many plans need no medical exam.', 'final-expense'),
+    ('03', 'Annuities', 'For anyone turning savings into retirement income.', 'You put money in now, and the insurer pays you back as income later, on a schedule you choose. A way to know what is coming in each month after you stop working.', 'annuities')]
+
+def coverage_strip():
+    # Home: short version, one line each, linking to the product pages
+    cards = ''.join(f'<a class="cov-mini" href="/{s}"><span class="idx">{i}</span><h3>{n}</h3><p>{f}</p><span class="link-arrow">Learn more</span></a>' for i, n, f, t, s in COVERAGE_ITEMS)
+    return f'''
+  <section id="coverage" class="shell section">
+    <div class="section-head split-head"><div><span class="kicker">Coverage</span><h2>Three ways I can help.</h2></div><a class="link-arrow" href="/coverage">Compare all coverage</a></div>
+    <div class="cov-mini-grid">{cards}</div>
+  </section>
+'''
+
+def coverage_cards():
+    # /coverage: full card per product
+    cards = ''.join(f'''<article class="cov-card card-hover"><span class="idx">{i}</span><h3>{n}</h3><p class="for">{f}</p><p>{t}</p><a class="link-arrow" href="/{s}">Read about {n}</a></article>''' for i, n, f, t, s in COVERAGE_ITEMS)
+    return f'<div class="cov-cards">{cards}</div>'
+
+def about_teaser():
+    return f'''
+  <section class="shell section about-teaser">
+    <figure class="teaser-photo"><img src="/images/yemi-about.jpg" alt="{AGENT}" width="800" height="1000"></figure>
+    <div>
+      <span class="kicker">About</span>
+      <h2>Meet {AGENT}.</h2>
+      <p>{AGENT} runs {BIZ}, helping individuals and families in North Carolina, Maryland and Texas protect the people they love and plan for the years ahead.</p>
+      <p>She listens first, explains each option in plain language, and lets you decide at your own pace.</p>
+      <a class="link-arrow" href="/about">Meet Yemi</a>
+    </div>
+  </section>
+'''
+
+def cta_band(title='Ready for straight answers?', text='Tell me what you are looking for and when to call. It takes about two minutes, and there is no cost or obligation.'):
+    return f'''
+  <section class="cta-band">
+    <div class="shell cta-row">
+      <div><span class="kicker light">Free quote</span><h2>{e(title)}</h2><p>{e(text)}</p></div>
+      <div class="cta-actions"><a class="btn brass" href="/quote">Get my free quote</a><a class="btn outline-light hidden" data-call href="#">Call <span data-phone-text></span></a></div>
+    </div>
+  </section>
+'''
+
+def states_block(title='Serving three states.'):
+    return f'''
+  <section class="shell section" style="padding-top:0">
+    <div class="section-head"><span class="kicker">Where I work</span><h2>{e(title)}</h2></div>
+    <div class="link-cols">{''.join(f'<a href="/{s}">{n}</a>' for s, n, _ in STATES)}<a href="/quote">Request a quote</a></div>
+  </section>
+'''
+
 # ------------------------------------------------------------------ pages
 def phone_fill(content):
     # When PHONE is set, render call links into the static HTML (works without JS)
@@ -336,8 +405,17 @@ def phone_fill(content):
     content = content.replace('<span data-phone-text></span>', f'<span data-phone-text>{e(PHONE)}</span>')
     return content
 
-def write(path, content):
+def write(path, content, static=False):
     content = phone_fill(content)
+    if path.endswith('.html'):
+        # Pages without the on-page form or calculator send those buttons to their own pages
+        if 'id="quote"' not in content:
+            content = content.replace('href="#quote"', 'href="/quote"')
+        if 'id="estimate"' not in content:
+            content = content.replace('href="#estimate"', 'href="/estimate"')
+        if static:
+            # No scroll-triggered motion and no smooth scrolling (Victor, 2026-12-29)
+            content = content.replace('<html lang="en" class="no-js">', '<html lang="en" class="no-js static-page">', 1)
     fp = os.path.join(OUT, path)
     os.makedirs(os.path.dirname(fp), exist_ok=True)
     open(fp, 'w').write(content)
@@ -361,17 +439,17 @@ def build():
     shutil.copytree(os.path.join(ROOT, 'images'), os.path.join(OUT, 'images'))
     pages = []
 
-    # home
+    # home: focused landing page (hero, coverage strip, how it works, about teaser, quote form)
     h = head(f'{BIZ} | {AGENT}, Life Insurance and Annuities in NC, MD and TX',
              f'{AGENT} helps families in North Carolina, Maryland and Texas with Indexed Universal Life, Final Expense and Annuities. Free coverage calculator and no-obligation quotes.',
-             '/', extra_ld=[faq_ld(HOME_FAQ)])
+             '/', current='home')
     h += f'''
   <section class="hero shell">
     <div class="hero-copy hero-seq">
       <span class="kicker">Life insurance &amp; annuities &middot; NC &middot; MD &middot; TX</span>
       <h1>Straight answers about life insurance and retirement income.</h1>
       <p class="lede">I'm {AGENT}. I help families sort out what coverage they actually need, what it costs, and which option fits their budget, without the sales pressure.</p>
-      <div class="hero-actions"><a class="btn" href="#quote">Get my free quote</a><a class="link-arrow" href="#estimate">Estimate my coverage</a></div>
+      <div class="hero-actions"><a class="btn" href="#quote">Get my free quote</a><a class="link-arrow" href="/estimate">Estimate my coverage</a></div>
     </div>
     <figure class="hero-photo hero-media">
       <img src="/images/yemi-hero.jpg" alt="{AGENT}, {BIZ}" width="900" height="1126" fetchpriority="high">
@@ -379,19 +457,86 @@ def build():
     </figure>
   </section>
   <div class="strip"><div class="shell strip-row"><span>Licensed in North Carolina, Maryland and Texas</span><span>Free, no-obligation review</span><span>You hear back from Yemi directly</span></div></div>
-  <section id="coverage" class="shell section">
-    <div class="section-head reveal"><span class="kicker">Coverage</span><h2>Three ways I can help.</h2></div>
-    {offer_list()}
+''' + coverage_strip() + process_block() + about_teaser() + quote_section() + foot()
+    write('index.html', h, static=True); pages.append(('/', '1.0'))
+
+    # about
+    h = head(f'About {AGENT} | Licensed Insurance Agent in NC, MD and TX | {BIZ}',
+             f'Meet {AGENT} of {BIZ}. She helps families in North Carolina, Maryland and Texas with life insurance, final expense coverage and annuities, explained in plain language.',
+             '/about', current='about', extra_ld=[crumbs_ld('About', '/about')])
+    h += f'''
+  <section class="shell about about-page">
+    <figure class="about-photo hero-media"><img src="/images/yemi-about.jpg" alt="{AGENT}" width="800" height="1000" fetchpriority="high"></figure>
+    <div class="about-copy hero-seq">
+      <p class="crumbs"><a href="/">Home</a> &nbsp;/&nbsp; About</p>
+      <span class="kicker">About</span>
+      <h1>Meet {AGENT}.</h1>
+      <p>{AGENT} runs {BIZ}, helping individuals and families in North Carolina, Maryland and Texas protect the people they love and plan for the years ahead.</p>
+      <p>Her approach is simple: listen first, explain each option in plain language, and let you decide at your own pace. Whether you are starting a family, thinking about final arrangements or planning retirement income, she will walk you through what makes sense for you and what does not.</p>
+      <div class="hero-actions"><a class="btn" href="/quote">Get my free quote</a><a class="btn ghost hidden" data-call href="#">Call <span data-phone-text></span></a></div>
+    </div>
   </section>
-''' + estimator() + process_block() + about_block() + quote_section() + faq_html(HOME_FAQ) + f'''
-  <section class="shell section" style="padding-top:0">
-    <div class="section-head reveal"><span class="kicker">Where I work</span><h2>Serving three states.</h2></div>
-    <div class="link-cols stagger">{''.join(f'<a href="/{s}">{n}</a>' for s, n, _ in STATES)}<a href="/quote">Request a quote</a></div>
+  <section class="shell section approach">
+    <div class="section-head"><span class="kicker">Her approach</span><h2>How Yemi works with you.</h2></div>
+    <div class="approach-grid">
+      <div><span class="idx">01</span><h3>Listen first</h3><p>Every conversation starts with your family, your budget and your goals, not with a product.</p></div>
+      <div><span class="idx">02</span><h3>Plain language</h3><p>Each option is explained clearly, including what it costs and what to watch for, so you can compare with confidence.</p></div>
+      <div><span class="idx">03</span><h3>Your pace</h3><p>You get real options side by side and decide when you are ready. If nothing fits, she will tell you. There is no obligation to buy.</p></div>
+    </div>
   </section>
-''' + foot()
-    # Home page: no scroll animation and no smooth scrolling (Victor, 2026-12-29)
-    h = h.replace('<html lang="en" class="no-js">', '<html lang="en" class="no-js static-home">', 1)
-    write('index.html', h); pages.append(('/', '1.0'))
+  <section class="shell section recognition">
+    <figure class="recog-photo"><img src="/images/yemi-award.jpg" alt="{AGENT} holding a plaque recognizing outstanding performance and dedication" width="600" height="1067"></figure>
+    <div>
+      <span class="kicker">Recognition</span>
+      <h2>Honored for outstanding performance and dedication.</h2>
+      <h3 class="states-title">Licensed in three states</h3>
+      <ul class="aside-links">{''.join(f'<li><a href="/{s}">{n}</a></li>' for s, n, _ in STATES)}</ul>
+    </div>
+  </section>
+''' + process_block() + cta_band() + foot()
+    write('about.html', h, static=True); pages.append(('/about', '0.8'))
+
+    # coverage overview
+    h = head(f'Coverage Options: IUL, Final Expense and Annuities | {BIZ}',
+             f'Compare Indexed Universal Life, Final Expense insurance and Annuities with {AGENT}, licensed in North Carolina, Maryland and Texas. Plain explanations and free quotes.',
+             '/coverage', current='coverage', extra_ld=[crumbs_ld('Coverage', '/coverage')])
+    h += f'''
+  <section class="shell page-hero page-hero-single">
+    <div class="hero-seq"><p class="crumbs"><a href="/">Home</a> &nbsp;/&nbsp; Coverage</p>
+      <span class="kicker">Coverage</span><h1>Three kinds of coverage, explained plainly.</h1>
+      <p class="lede">Whether you want lifelong protection for your family, a simple way to cover final costs, or dependable income in retirement, start here and pick the one that sounds like you.</p>
+      <div class="hero-actions"><a class="btn" href="/quote">Get my free quote</a><a class="link-arrow" href="/estimate">Estimate my coverage</a></div></div>
+  </section>
+  <section class="shell section">
+    {coverage_cards()}
+    <p class="cov-note">Not sure which one fits? Use the <a href="/estimate">coverage calculator</a> or <a href="/quote">ask Yemi for a free review</a>.</p>
+  </section>
+''' + states_block('Coverage in three states.') + cta_band() + foot()
+    write('coverage.html', h, static=True); pages.append(('/coverage', '0.9'))
+
+    # faq
+    groups = [('General questions', HOME_FAQ)] + [(f'{p["name"]}', p['faq']) for p in PRODUCTS]
+    all_faq = [qa for _, items in groups for qa in items]
+    h = head(f'Frequently Asked Questions | Life Insurance and Annuities | {BIZ}',
+             f'Answers to common questions about quotes, medical exams, Indexed Universal Life, Final Expense insurance and Annuities from {AGENT} of {BIZ}.',
+             '/faq', current='faq', extra_ld=[faq_ld(all_faq), crumbs_ld('FAQ', '/faq')])
+    h += '''
+  <section class="shell page-hero page-hero-single">
+    <div class="hero-seq"><p class="crumbs"><a href="/">Home</a> &nbsp;/&nbsp; FAQ</p>
+      <span class="kicker">Questions</span><h1>Common questions, straight answers.</h1>
+      <p class="lede">If your question is not here, ask it on the quote form and Yemi will answer it on your call.</p></div>
+  </section>
+'''
+    for gt, items in groups:
+        det = ''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in items)
+        h += f'''
+  <section class="shell faq faq-group">
+    <div><h2>{e(gt)}</h2></div>
+    <div class="faq-list">{det}</div>
+  </section>
+'''
+    h += cta_band('Still have a question?', 'Ask it on the quote form and Yemi will go through it on your call. No cost and no obligation.') + foot()
+    write('faq.html', h, static=True); pages.append(('/faq', '0.7'))
 
     # product pages
     for p in PRODUCTS:
@@ -409,7 +554,7 @@ def build():
         svc = {'@context': 'https://schema.org', '@type': 'Service', 'serviceType': p['name'] + ' insurance', 'name': p['name'],
                'provider': {'@type': 'InsuranceAgency', 'name': BIZ, 'url': SITE_URL + '/'},
                'areaServed': [{'@type': 'State', 'name': s[1]} for s in STATES], 'url': SITE_URL + path}
-        h = head(p['title'], p['desc'], path, og=p['og'], extra_ld=[faq_ld(p['faq']), crumbs_ld(p['name'], path), svc])
+        h = head(p['title'], p['desc'], path, og=p['og'], extra_ld=[faq_ld(p['faq']), crumbs_ld(p['name'], path), svc], current='coverage-section')
         h += f'''
   <section class="shell page-hero">
     <div class="hero-seq">
@@ -445,7 +590,7 @@ def build():
                ('Do I get time to review my policy after it arrives?', 'Yes. Every state requires a free look period after the policy is delivered, so you can review it and cancel for a refund. The length depends on the state and the type of policy.')]
         h = head(f'Life Insurance and Annuities in {name} | {AGENT} | {BIZ}',
                  f'Licensed {name} insurance agent {AGENT} helps families with Indexed Universal Life, Final Expense and Annuities. Free calculator and no-obligation quotes, by phone and online.',
-                 path, og=info['og'], extra_ld=[faq_ld(faq), crumbs_ld(name, path)])
+                 path, og=info['og'], extra_ld=[faq_ld(faq), crumbs_ld(name, path)], current='coverage-section')
         prods = ''.join(f'<li><a href="/{q["slug"]}">{q["name"]}</a></li>' for q in PRODUCTS)
         h += f'''
   <section class="shell page-hero">
@@ -484,7 +629,7 @@ def build():
     # estimate page
     h = head(f'How Much Life Insurance Do I Need? Free Calculator | {BIZ}',
              'Free calculators for life insurance need, final expense costs and your retirement income gap. General estimates in under a minute, then a personal quote if you want one.',
-             '/estimate', og='og-estimate.jpg')
+             '/estimate', og='og-estimate.jpg', current='estimate')
     h += f'''
   <section class="shell page-hero" style="grid-template-columns:1fr">
     <div class="hero-seq"><p class="crumbs"><a href="/">Home</a> &nbsp;/&nbsp; Coverage calculator</p>
@@ -516,7 +661,7 @@ def build():
 
     # sitemap + robots
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
-        f'  <url><loc>{SITE_URL}{p}</loc><lastmod>2026-12-28</lastmod><priority>{pr}</priority></url>\n' for p, pr in pages) + '</urlset>\n'
+        f'  <url><loc>{SITE_URL}{p}</loc><lastmod>2026-12-29</lastmod><priority>{pr}</priority></url>\n' for p, pr in pages) + '</urlset>\n'
     write('sitemap.xml', sm)
     write('robots.txt', f'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITE_URL}/sitemap.xml\n')
     print('built', len(pages), 'pages for', SITE_URL, '| phone set' if PHONE else '| phone empty (call buttons hidden)')
