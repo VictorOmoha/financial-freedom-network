@@ -47,6 +47,7 @@
     },{threshold:0,rootMargin:'0px 0px 15% 0px'});
     rv.forEach(function(el){io.observe(el)});
   }
+  /* About section has no reveal (always visible); its photos load eagerly with async decode. */
 
   /* ---------- sticky mobile bar: appears after the first screen, hides over the form ---------- */
   var bar=d.querySelector('.mbar'),formEl=$('leadForm'),formVisible=false,pastTop=false;

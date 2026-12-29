@@ -271,8 +271,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-sh
 .js .reveal.settled{transition:none}
 .js .stagger>*{opacity:0;transform:translateY(12px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:calc(var(--i,0) * 50ms)}
 .js .stagger.in>*{opacity:1;transform:none}
-/* about photo: the photo fades as part of its block, then stays still */
-.about-photo{overflow:hidden}
+/* about section: no reveal, no transforms, no overflow clipping. It is simply visible. */
 /* section headers: short brass rule draws in with the block */
 .reveal>.kicker:before{content:"";display:inline-block;width:28px;height:1px;background:var(--brass);vertical-align:middle;margin:-2px 12px 0 0;transform-origin:0 50%}
 .js .reveal>.kicker:before{transform:scaleX(0);transition:transform .6s var(--ease)}

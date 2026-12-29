@@ -238,14 +238,14 @@ def crumbs_ld(name, path):
 def about_block():
     return f'''
   <section id="about" class="shell section about">
-    <figure class="about-photo reveal"><img src="/images/yemi-about.jpg" alt="{AGENT}" width="800" height="1000" loading="lazy"></figure>
-    <div class="about-copy reveal">
+    <figure class="about-photo"><img src="/images/yemi-about.jpg" alt="{AGENT}" width="800" height="1000" decoding="async"></figure>
+    <div class="about-copy">
       <span class="kicker">About</span>
       <h2>Meet {AGENT}.</h2>
       <p>{AGENT} runs {BIZ}, helping individuals and families in North Carolina, Maryland and Texas protect the people they love and plan for the years ahead.</p>
       <p>Her approach is simple: listen first, explain each option in plain language, and let you decide at your own pace. Whether you are starting a family, thinking about final arrangements or planning retirement income, she will walk you through what makes sense for you and what does not.</p>
       <div class="award">
-        <img src="/images/yemi-award.jpg" alt="{AGENT} holding a plaque recognizing outstanding performance and dedication" width="600" height="1067" loading="lazy">
+        <img src="/images/yemi-award.jpg" alt="{AGENT} holding a plaque recognizing outstanding performance and dedication" width="600" height="1067" decoding="async">
         <p><span class="kicker">Recognition</span>Honored for outstanding performance and dedication.</p>
       </div>
     </div>
