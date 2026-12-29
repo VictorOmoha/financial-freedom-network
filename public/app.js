@@ -2,7 +2,7 @@
   var d=document,w=window,CFG=w.FFN_CONFIG||{};
   d.documentElement.classList.add('js');
   var RM=w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var SB=(RM||d.documentElement.classList.contains('static-home'))?'auto':'smooth';
+  var SB=(RM||d.documentElement.classList.contains('static-page'))?'auto':'smooth';
   function replay(el,cls){if(!el||RM)return;cls=cls||'view-in';el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
   var $=function(id){return d.getElementById(id)};
   var yr=$('yr');if(yr)yr.textContent=new Date().getFullYear();
@@ -16,6 +16,22 @@
       var t=a.querySelector('[data-phone-text]');if(t)t.textContent=phone;
       a.addEventListener('click',function(){track('Call click',{page:location.pathname})});
     });
+  }
+
+
+  /* ---------- mobile menu: plain open and close, no animation ---------- */
+  var mb=d.querySelector('.menu-btn'),root=d.documentElement;
+  if(mb){
+    function setMenu(open){root.classList.toggle('menu-open',open);mb.setAttribute('aria-expanded',open?'true':'false')}
+    mb.addEventListener('click',function(){setMenu(!root.classList.contains('menu-open'))});
+    d.addEventListener('keydown',function(e){if(e.key==='Escape'&&root.classList.contains('menu-open')){setMenu(false);mb.focus()}});
+    d.querySelectorAll('#mainNav a').forEach(function(a){a.addEventListener('click',function(){setMenu(false)})});
+    d.addEventListener('click',function(e){if(root.classList.contains('menu-open')&&!e.target.closest('.site-head'))setMenu(false)});
+    w.addEventListener('resize',function(){if(w.innerWidth>960&&root.classList.contains('menu-open'))setMenu(false)});
+  }
+  /* old one-page links (/#about, /#faq) now have their own pages */
+  if(location.pathname==='/'||location.pathname==='/index.html'){
+    var old={'#about':'/about','#faq':'/faq'}[location.hash];if(old)location.replace(old);
   }
 
   /* ---------- analytics helper (Vercel Web Analytics custom events) ---------- */
