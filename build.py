@@ -106,7 +106,7 @@ def quote_section(title='Tell me what you are looking for.', intro='Three short 
     return f'''
   <section id="quote" class="quote">
     <div class="shell quote-grid">
-      <div class="quote-intro reveal">
+      <div class="quote-intro reveal cascade">
         <span class="kicker light">Free quote</span>
         <h2>{e(title)}</h2>
         <p>{e(intro)}</p>
@@ -237,7 +237,7 @@ def about_block():
     return f'''
   <section id="about" class="shell section about">
     <figure class="about-photo reveal"><img src="/images/yemi-about.jpg" alt="{AGENT}" width="800" height="1000" loading="lazy"></figure>
-    <div class="about-copy reveal">
+    <div class="about-copy reveal cascade">
       <span class="kicker">About</span>
       <h2>Meet {AGENT}.</h2>
       <p>{AGENT} runs {BIZ}, helping individuals and families in North Carolina, Maryland and Texas protect the people they love and plan for the years ahead.</p>
@@ -409,7 +409,7 @@ def build():
   </section>
   <section class="shell section">
     <div class="prose-grid">
-      <div class="prose reveal">{body}</div>
+      <div class="prose reveal cascade">{body}</div>
       <aside class="reveal"><div class="aside-card card-hover">
         <h3>Get a straight answer</h3>
         <p>Tell me a little about your situation and I will show you real {p['name'].lower()} options, side by side.</p>
@@ -446,7 +446,7 @@ def build():
   </section>
   <section class="shell section">
     <div class="prose-grid">
-      <div class="prose reveal">
+      <div class="prose reveal cascade">
         <h2>Coverage I offer in {name}</h2>
         <ul><li><a href="/indexed-universal-life">Indexed Universal Life</a>: permanent coverage with cash value tied to a market index.</li><li><a href="/final-expense">Final Expense</a>: simple whole life coverage for funeral and end of life costs.</li><li><a href="/annuities">Annuities</a>: turn savings into dependable retirement income.</li></ul>
         <h2>Working with a licensed {name} agent</h2>

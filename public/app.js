@@ -25,22 +25,40 @@
   var head=d.querySelector('.site-head');
   function onScroll(){if(head)head.classList.toggle('scrolled',w.scrollY>8);}
   w.addEventListener('scroll',onScroll,{passive:true});onScroll();
-  /* reveal once when ~20% of the element (or 20% of the viewport, for tall blocks) is visible;
-     elements entering together stagger by 0.06s */
-  d.querySelectorAll('.stagger').forEach(function(g){[].forEach.call(g.children,function(c,i){c.style.setProperty('--i',Math.min(i,8))})});
+  /* Reveal once when ~15-20% of the element is in view (or 15% of the viewport for tall blocks),
+     measured against a viewport shortened 10% at the bottom so the reveal happens where it can be seen.
+     Elements entering together stagger by 0.1s. Cascade blocks also stagger their children. */
+  d.querySelectorAll('.stagger,.cascade').forEach(function(g){[].forEach.call(g.children,function(c,i){c.style.setProperty('--i',Math.min(i,8))})});
   var rv=[].slice.call(d.querySelectorAll('.reveal,.stagger'));
-  if(RM||!('IntersectionObserver' in w)){rv.forEach(function(el){el.classList.add('in')})}
+  function settle(t){setTimeout(function(){t.classList.add('settled')},1700)}
+  if(RM||!('IntersectionObserver' in w)){rv.forEach(function(el){el.classList.add('in','settled')})}
   else{
-    var io=new IntersectionObserver(function(es){var n=0,vh=w.innerHeight||d.documentElement.clientHeight;
+    var io=new IntersectionObserver(function(es){var n=0,vh=(w.innerHeight||d.documentElement.clientHeight)*0.9;
       es.forEach(function(e){
         if(!e.isIntersecting)return;
-        if(e.intersectionRatio<0.2&&e.intersectionRect.height<vh*0.2)return;
+        if(e.intersectionRatio<0.18&&e.intersectionRect.height<vh*0.15)return;
         var el=e.target;
-        if(el.classList.contains('reveal')){el.style.setProperty('--d',(Math.min(n,6)*0.06).toFixed(2)+'s');n++}
-        el.classList.add('in');io.unobserve(el);
+        if(el.classList.contains('reveal')){el.style.setProperty('--d',(Math.min(n,6)*0.1).toFixed(2)+'s');n++}
+        el.classList.add('in');io.unobserve(el);settle(el);
       });
-    },{threshold:[0,0.05,0.1,0.2,0.4]});
+    },{threshold:[0,0.05,0.1,0.18,0.3,0.5],rootMargin:'0px 0px -10% 0px'});
     rv.forEach(function(el){io.observe(el)});
+    /* safety net: anything already scrolled past (fast scroll, jump links) is shown */
+    w.addEventListener('scroll',function(){rv.forEach(function(el){if(!el.classList.contains('in')&&el.getBoundingClientRect().bottom<0){el.classList.add('in','settled');io.unobserve(el)}})},{passive:true});
+  }
+
+  /* gentle scroll-linked parallax on the hero and About photos: translate only, max 30px, rAF-throttled */
+  var px=[].slice.call(d.querySelectorAll('.hero-photo,.about-photo img'));
+  if(px.length&&!RM){
+    var tick=false;
+    function para(){tick=false;var vh=w.innerHeight;
+      px.forEach(function(el){var r=(el.closest('figure')||el).getBoundingClientRect();
+        if(r.bottom<-50||r.top>vh+50)return;
+        var p=((r.top+r.height/2)-vh/2)/(vh/2+r.height/2); p=Math.max(-1,Math.min(1,p));
+        var range=el.classList.contains('hero-photo')?30:16;
+        el.style.translate='0 '+(p*-range).toFixed(1)+'px';});}
+    w.addEventListener('scroll',function(){if(!tick){tick=true;w.requestAnimationFrame(para)}},{passive:true});
+    w.addEventListener('resize',para);para();
   }
 
   /* ---------- sticky mobile bar: appears after the first screen, hides over the form ---------- */
