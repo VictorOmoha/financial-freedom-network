@@ -10,7 +10,7 @@
   /* ---------- phone: hidden until PHONE is set in site-config.js ---------- */
   var phone=(CFG.PHONE||'').trim();
   if(phone){
-    var tel='tel:'+phone.replace(/[^\d+]/g,'');
+    var dg=phone.replace(/\D/g,'');var tel='tel:'+(dg.length===10?'+1'+dg:'+'+dg);
     d.querySelectorAll('[data-call]').forEach(function(a){
       a.setAttribute('href',tel);a.classList.remove('hidden');
       var t=a.querySelector('[data-phone-text]');if(t)t.textContent=phone;
@@ -45,20 +45,6 @@
     rv.forEach(function(el){io.observe(el)});
     /* safety net: anything already scrolled past (fast scroll, jump links) is shown */
     w.addEventListener('scroll',function(){rv.forEach(function(el){if(!el.classList.contains('in')&&el.getBoundingClientRect().bottom<0){el.classList.add('in','settled');io.unobserve(el)}})},{passive:true});
-  }
-
-  /* gentle scroll-linked parallax on the hero and About photos: translate only, max 30px, rAF-throttled */
-  var px=[].slice.call(d.querySelectorAll('.hero-photo,.about-photo img'));
-  if(px.length&&!RM){
-    var tick=false;
-    function para(){tick=false;var vh=w.innerHeight;
-      px.forEach(function(el){var r=(el.closest('figure')||el).getBoundingClientRect();
-        if(r.bottom<-50||r.top>vh+50)return;
-        var p=((r.top+r.height/2)-vh/2)/(vh/2+r.height/2); p=Math.max(-1,Math.min(1,p));
-        var range=el.classList.contains('hero-photo')?30:16;
-        el.style.translate='0 '+(p*-range).toFixed(1)+'px';});}
-    w.addEventListener('scroll',function(){if(!tick){tick=true;w.requestAnimationFrame(para)}},{passive:true});
-    w.addEventListener('resize',para);para();
   }
 
   /* ---------- sticky mobile bar: appears after the first screen, hides over the form ---------- */

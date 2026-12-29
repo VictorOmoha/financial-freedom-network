@@ -253,23 +253,21 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-sh
    One easing curve, transform/opacity only, once-only reveals.
    Content is only hidden when <html class="js"> is present. */
 @keyframes ffn-rise{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
-@keyframes ffn-line{from{opacity:0;transform:translateY(32px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0 0 -20% 0)}}
-@keyframes ffn-wipe{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
-@keyframes ffn-settle{from{transform:scale(1.06)}to{transform:none}}
+@keyframes ffn-fade{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+@keyframes ffn-fadeonly{from{opacity:0}to{opacity:1}}
 @keyframes ffn-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
 /* hero on load: kicker, headline, subheadline, CTA rise 32px over 0.9s, staggered 0.12s.
-   Headline also opens with a clip-path line reveal. Readable within ~1s. */
+   Readable within ~1s. */
 .hero-seq>*{animation:ffn-rise .9s var(--ease) both}
-.hero-seq>h1{animation-name:ffn-line}
 .hero-seq>:nth-child(2){animation-delay:.12s}
 .hero-seq>:nth-child(3){animation-delay:.24s}
 .hero-seq>:nth-child(4){animation-delay:.36s}
 .hero-seq>:nth-child(5){animation-delay:.48s}
-/* hero photo: wipe up from the bottom edge while the image settles from 1.06 to 1 */
-.hero-media img{animation:ffn-wipe 1.2s var(--ease) .15s both,ffn-settle 1.2s var(--ease) .15s both}
+/* hero photo: plain fade with a very gentle 1.03 to 1 settle. No wipe, no mask. */
+.hero-media img{animation:ffn-fade .9s var(--ease) .15s both}
 .hero-media figcaption{animation:ffn-rise .9s var(--ease) .7s both}
-.hero-photo:before{animation:ffn-wipe 1.2s var(--ease) .45s both}
+.hero-photo:before{animation:ffn-fadeonly .9s var(--ease) .45s both}
 
 /* scroll reveals: 40px lift over 0.8s, 0.1s stagger */
 .js .reveal{opacity:0;transform:translateY(44px);transition:opacity .85s var(--ease),transform .85s var(--ease);transition-delay:var(--d,0s)}
@@ -280,16 +278,14 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-sh
 .js .reveal.cascade>*{opacity:0;transform:translateY(24px);transition:opacity .85s var(--ease),transform .85s var(--ease);transition-delay:calc(var(--d,0s) + var(--i,0) * 100ms)}
 .js .reveal.cascade.in>*{opacity:1;transform:none}
 .js .stagger.in>*{opacity:1;transform:none}
-/* about photo: same wipe + settle as the hero */
+/* about photo: plain fade with a very gentle 1.03 to 1 settle, then stays still */
 .about-photo{overflow:hidden}
-/* (clip-path sits on the img, not the observed figure, so IntersectionObserver still sees the figure) */
-.about-photo img{transform:scale(1.06)}
 .js .about-photo.reveal{opacity:1;transform:none}
-.js .about-photo.reveal img{clip-path:inset(0 0 100% 0);transform:scale(1.14);transition:clip-path 1.2s var(--ease) var(--d,0s),transform 1.4s var(--ease) var(--d,0s)}
-.js .about-photo.reveal.in img{clip-path:inset(0 0 0 0);transform:scale(1.06)}
-/* award photo: same wipe, smaller */
-.js .about-copy.reveal .award img{clip-path:inset(0 0 100% 0);transition:clip-path 1.1s var(--ease) calc(var(--d,0s) + .35s)}
-.js .about-copy.reveal.in .award img{clip-path:inset(0 0 0 0)}
+.js .about-photo.reveal img{opacity:0;transform:scale(1.03);transition:opacity .9s var(--ease) var(--d,0s),transform .9s var(--ease) var(--d,0s)}
+.js .about-photo.reveal.in img{opacity:1;transform:none}
+/* award photo: plain fade */
+.js .about-copy.reveal .award img{opacity:0;transition:opacity .9s var(--ease) calc(var(--d,0s) + .3s)}
+.js .about-copy.reveal.in .award img{opacity:1}
 /* section headers: short brass rule draws in */
 .reveal>.kicker:before{content:"";display:inline-block;width:28px;height:1px;background:var(--brass);vertical-align:middle;margin:-2px 12px 0 0;transform-origin:0 50%}
 .js .reveal>.kicker:before{transform:scaleX(0);transition:transform .9s var(--ease) calc(var(--d,0s) + .3s)}
@@ -332,7 +328,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-sh
   html{scroll-behavior:auto}
   *,*:before,*:after{animation:none!important;transition:none!important}
   .js .reveal,.js .stagger>*,.js .reveal>.kicker:before,.js .reveal.cascade>*{opacity:1!important;transform:none!important}
-  .js .about-photo.reveal img,.js .about-copy.reveal .award img,.hero-media img,.hero-photo:before,.hero-seq>*{clip-path:none!important}
+  .js .about-photo.reveal img,.js .about-copy.reveal .award img,.hero-media img{opacity:1!important;transform:none!important}
   .card-hover:hover,.aside-card.card-hover:hover{transform:none!important}
   .btn:hover,.btn:active,.head-cta:hover,.head-cta:active,.choice button:hover,.choice button:active,.est-tabs button:active,
   .link-arrow:hover:after,.link-cols a:hover:after,.offer-list li:hover .go{transform:none!important}

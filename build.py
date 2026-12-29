@@ -11,6 +11,8 @@ BIZ = 'Financial Freedom Network'
 AGENT = 'Yemi Laderera'
 cfg = open(os.path.join(ROOT, 'site-config.js')).read()
 PHONE = re.search(r'PHONE:\s*"([^"]*)"', cfg).group(1).strip()
+_d = re.sub(r'\D', '', PHONE)
+TEL = ('+1' + _d if len(_d) == 10 else '+' + _d) if _d else ''
 STATES = [('north-carolina', 'North Carolina', 'NC'), ('maryland', 'Maryland', 'MD'), ('texas', 'Texas', 'TX')]
 e = html.escape
 
@@ -25,7 +27,7 @@ def head(title, desc, path, og='og-default.jpg', extra_ld=None, noindex=False):
         'knowsAbout': ['Indexed Universal Life insurance', 'Final expense insurance', 'Annuities'],
     }]
     if PHONE:
-        ld[0]['telephone'] = PHONE
+        ld[0]['telephone'] = TEL
     if extra_ld:
         ld += extra_ld
     canon = SITE_URL + path
@@ -325,7 +327,17 @@ def offer_list():
     return f'<ol class="offer-list">{lis}</ol>'
 
 # ------------------------------------------------------------------ pages
+def phone_fill(content):
+    # When PHONE is set, render call links into the static HTML (works without JS)
+    if not PHONE:
+        return content
+    content = re.sub(r'class="([^"]*?)\s*\bhidden\b"(\s+data-call\s+)href="#"',
+                     lambda m: f'class="{m.group(1)}"{m.group(2)}href="tel:{TEL}"', content)
+    content = content.replace('<span data-phone-text></span>', f'<span data-phone-text>{e(PHONE)}</span>')
+    return content
+
 def write(path, content):
+    content = phone_fill(content)
     fp = os.path.join(OUT, path)
     os.makedirs(os.path.dirname(fp), exist_ok=True)
     open(fp, 'w').write(content)

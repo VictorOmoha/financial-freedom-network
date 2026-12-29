@@ -3,5 +3,5 @@
    every call button on the site stays hidden. After editing, run build.py
    (so the number also goes into search-engine data) and redeploy. */
 window.FFN_CONFIG = {
-  PHONE: ""
+  PHONE: "(832) 794-5177"
 };
