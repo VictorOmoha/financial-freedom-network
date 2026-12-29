@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://financial-freedom-network.vercel.app/sitemap.xml
