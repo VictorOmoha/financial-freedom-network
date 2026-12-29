@@ -1,0 +1,17 @@
+# Screenshots and local QA output
+shot_*.png
+screenshots-motion/
+screenshots/
+
+# Dependencies and tooling
+node_modules/
+.vercel/
+.env
+.env.*
+
+# Temp and OS files
+*.tmp
+*.log
+*.bak
+.DS_Store
+__pycache__/
