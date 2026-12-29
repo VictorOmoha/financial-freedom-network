@@ -302,3 +302,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-sh
   .btn:hover,.btn:active,.head-cta:hover,.head-cta:active,.choice button:hover,.choice button:active,.est-tabs button:active,
   .link-arrow:hover:after,.link-cols a:hover:after,.offer-list li:hover .go{transform:none!important}
 }
+
+/* home page: no scroll-triggered motion, anchor links jump directly below the sticky header */
+html.static-home{scroll-behavior:auto;scroll-padding-top:88px}
+html.static-home .reveal,html.static-home .stagger>*,html.static-home .reveal>.kicker:before{opacity:1!important;transform:none!important;transition:none!important}

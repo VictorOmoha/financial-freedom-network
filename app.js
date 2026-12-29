@@ -2,7 +2,7 @@
   var d=document,w=window,CFG=w.FFN_CONFIG||{};
   d.documentElement.classList.add('js');
   var RM=w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var SB=RM?'auto':'smooth';
+  var SB=(RM||d.documentElement.classList.contains('static-home'))?'auto':'smooth';
   function replay(el,cls){if(!el||RM)return;cls=cls||'view-in';el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
   var $=function(id){return d.getElementById(id)};
   var yr=$('yr');if(yr)yr.textContent=new Date().getFullYear();

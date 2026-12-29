@@ -53,7 +53,7 @@ def head(title, desc, path, og='og-default.jpg', extra_ld=None, noindex=False):
 <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
-<script>document.documentElement.className='js'</script>
+<script>var h=document.documentElement;h.classList.remove('no-js');h.classList.add('js')</script>
 <script type="application/ld+json">{json.dumps(ld if len(ld) > 1 else ld[0])}</script>
 </head>
 <body>
@@ -389,6 +389,8 @@ def build():
     <div class="link-cols stagger">{''.join(f'<a href="/{s}">{n}</a>' for s, n, _ in STATES)}<a href="/quote">Request a quote</a></div>
   </section>
 ''' + foot()
+    # Home page: no scroll animation and no smooth scrolling (Victor, 2026-12-29)
+    h = h.replace('<html lang="en" class="no-js">', '<html lang="en" class="no-js static-home">', 1)
     write('index.html', h); pages.append(('/', '1.0'))
 
     # product pages
