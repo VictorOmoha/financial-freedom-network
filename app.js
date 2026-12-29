@@ -22,37 +22,43 @@
   function track(name,data){try{if(w.va)w.va('event',{name:name,data:data||{}})}catch(e){}}
 
   /* ---------- header + reveal motion ---------- */
+  /* Header state from a top sentinel (no per-frame scroll work). */
   var head=d.querySelector('.site-head');
-  function onScroll(){if(head)head.classList.toggle('scrolled',w.scrollY>8);}
-  w.addEventListener('scroll',onScroll,{passive:true});onScroll();
-  /* Reveal once when ~15-20% of the element is in view (or 15% of the viewport for tall blocks),
-     measured against a viewport shortened 10% at the bottom so the reveal happens where it can be seen.
-     Elements entering together stagger by 0.1s. Cascade blocks also stagger their children. */
-  d.querySelectorAll('.stagger,.cascade').forEach(function(g){[].forEach.call(g.children,function(c,i){c.style.setProperty('--i',Math.min(i,8))})});
+  if(head&&'IntersectionObserver' in w){
+    var sen=d.createElement('div');sen.setAttribute('aria-hidden','true');
+    sen.style.cssText='position:absolute;top:0;left:0;width:1px;height:8px;pointer-events:none';
+    d.body.insertBefore(sen,d.body.firstChild);
+    new IntersectionObserver(function(es){head.classList.toggle('scrolled',!es[0].isIntersecting)}).observe(sen);
+  }
+  /* Reveal once, starting just before an element enters the viewport, so it has
+     finished by the time it is read. Elements entering together stagger 0.05s (max 4). */
+  d.querySelectorAll('.stagger').forEach(function(g){[].forEach.call(g.children,function(c,i){c.style.setProperty('--i',Math.min(i,3))})});
   var rv=[].slice.call(d.querySelectorAll('.reveal,.stagger'));
-  function settle(t){setTimeout(function(){t.classList.add('settled')},1700)}
+  function settle(t){setTimeout(function(){t.classList.add('settled');t.style.removeProperty('--d')},1000)}
   if(RM||!('IntersectionObserver' in w)){rv.forEach(function(el){el.classList.add('in','settled')})}
   else{
-    var io=new IntersectionObserver(function(es){var n=0,vh=(w.innerHeight||d.documentElement.clientHeight)*0.9;
+    var io=new IntersectionObserver(function(es){var n=0;
       es.forEach(function(e){
-        if(!e.isIntersecting)return;
-        if(e.intersectionRatio<0.18&&e.intersectionRect.height<vh*0.15)return;
         var el=e.target;
-        if(el.classList.contains('reveal')){el.style.setProperty('--d',(Math.min(n,6)*0.1).toFixed(2)+'s');n++}
+        if(!e.isIntersecting&&e.boundingClientRect.top>0)return;
+        if(el.classList.contains('reveal')&&e.isIntersecting&&e.boundingClientRect.top>0){el.style.setProperty('--d',(Math.min(n,3)*0.05).toFixed(2)+'s');n++}
         el.classList.add('in');io.unobserve(el);settle(el);
       });
-    },{threshold:[0,0.05,0.1,0.18,0.3,0.5],rootMargin:'0px 0px -10% 0px'});
+    },{threshold:0,rootMargin:'0px 0px 15% 0px'});
     rv.forEach(function(el){io.observe(el)});
-    /* safety net: anything already scrolled past (fast scroll, jump links) is shown */
-    w.addEventListener('scroll',function(){rv.forEach(function(el){if(!el.classList.contains('in')&&el.getBoundingClientRect().bottom<0){el.classList.add('in','settled');io.unobserve(el)}})},{passive:true});
   }
 
   /* ---------- sticky mobile bar: appears after the first screen, hides over the form ---------- */
-  var bar=d.querySelector('.mbar'),formEl=$('leadForm'),formVisible=false;
+  var bar=d.querySelector('.mbar'),formEl=$('leadForm'),formVisible=false,pastTop=false;
   if(bar){
-    if(formEl&&'IntersectionObserver' in w){new IntersectionObserver(function(es){formVisible=es[0].isIntersecting;upd()}).observe(formEl)}
-    function upd(){bar.classList.toggle('show',w.scrollY>420&&!formVisible)}
-    w.addEventListener('scroll',upd,{passive:true});upd();
+    function upd(){bar.classList.toggle('show',pastTop&&!formVisible)}
+    if('IntersectionObserver' in w){
+      if(formEl){new IntersectionObserver(function(es){formVisible=es[0].isIntersecting;upd()}).observe(formEl)}
+      var s2=d.createElement('div');s2.setAttribute('aria-hidden','true');
+      s2.style.cssText='position:absolute;top:420px;left:0;width:1px;height:1px;pointer-events:none';
+      d.body.insertBefore(s2,d.body.firstChild);
+      new IntersectionObserver(function(es){pastTop=!es[0].isIntersecting&&es[0].boundingClientRect.top<0;upd()}).observe(s2);
+    }else{pastTop=true;upd()}
   }
 
   /* ---------- attribution: first touch + current touch ---------- */

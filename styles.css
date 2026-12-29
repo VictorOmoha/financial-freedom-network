@@ -21,7 +21,7 @@ p{margin:0 0 1em}
 .section-head p{color:var(--muted);margin-top:16px}
 
 /* header */
-.site-head{position:sticky;top:0;z-index:20;background:rgba(247,244,238,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid transparent;}
+.site-head{position:sticky;top:0;z-index:20;background:rgba(247,244,238,.97);border-bottom:1px solid transparent;}
 .site-head.scrolled{border-bottom-color:var(--line)}
 .head-row{display:flex;align-items:center;gap:28px;height:72px}
 .wordmark{font-family:var(--serif);font-size:20px;font-weight:500;color:var(--ink);text-decoration:none;line-height:1;letter-spacing:-.01em}
@@ -35,7 +35,7 @@ p{margin:0 0 1em}
 .head-call{font-size:14px;font-weight:600;text-decoration:none;color:var(--ink);white-space:nowrap}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--sans);font-size:15.5px;font-weight:600;background:var(--ink);color:#fff;border:1px solid var(--ink);padding:16px 26px;border-radius:2px;text-decoration:none;cursor:pointer;transition:transform .2s var(--ease);will-change:transform}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--sans);font-size:15.5px;font-weight:600;background:var(--ink);color:#fff;border:1px solid var(--ink);padding:16px 26px;border-radius:2px;text-decoration:none;cursor:pointer;transition:transform .2s var(--ease)}
 .btn:hover{background:var(--ink2)}.btn:disabled{opacity:.6;cursor:wait}
 .btn.brass{background:var(--brass);border-color:var(--brass);color:#1b1307}.btn.brass:hover{background:#c79a4b}
 .btn.ghost{background:transparent;color:var(--ink);border-color:#c9c1b1}.btn.ghost:hover{border-color:var(--ink)}
@@ -234,45 +234,32 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-sh
 }
 
 /* ===================== motion system =====================
-   One easing curve, transform/opacity only, once-only reveals.
+   Calm, barely-there polish. One easing curve, transform/opacity only, once-only reveals.
    Content is only hidden when <html class="js"> is present. */
-@keyframes ffn-rise{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
-@keyframes ffn-fade{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+@keyframes ffn-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes ffn-fadeonly{from{opacity:0}to{opacity:1}}
-@keyframes ffn-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes ffn-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-/* hero on load: kicker, headline, subheadline, CTA rise 32px over 0.9s, staggered 0.12s.
-   Readable within ~1s. */
-.hero-seq>*{animation:ffn-rise .9s var(--ease) both}
-.hero-seq>:nth-child(2){animation-delay:.12s}
-.hero-seq>:nth-child(3){animation-delay:.24s}
-.hero-seq>:nth-child(4){animation-delay:.36s}
-.hero-seq>:nth-child(5){animation-delay:.48s}
-/* hero photo: plain fade with a very gentle 1.03 to 1 settle. No wipe, no mask. */
-.hero-media img{animation:ffn-fade .9s var(--ease) .15s both}
-.hero-media figcaption{animation:ffn-rise .9s var(--ease) .7s both}
-.hero-photo:before{animation:ffn-fadeonly .9s var(--ease) .45s both}
+/* hero on load: rise 12px over 0.7s, 0.06s apart, settled within ~0.9s */
+.hero-seq>*{animation:ffn-rise .7s var(--ease) both}
+.hero-seq>:nth-child(2){animation-delay:.06s}
+.hero-seq>:nth-child(3){animation-delay:.12s}
+.hero-seq>:nth-child(4){animation-delay:.18s}
+.hero-seq>:nth-child(5){animation-delay:.2s}
+/* hero photo: opacity fade only */
+.hero-media img,.hero-media figcaption,.hero-photo:before{animation:ffn-fadeonly .8s var(--ease) both}
 
-/* scroll reveals: 40px lift over 0.8s, 0.1s stagger */
-.js .reveal{opacity:0;transform:translateY(44px);transition:opacity .85s var(--ease),transform .85s var(--ease);transition-delay:var(--d,0s)}
+/* scroll reveals: 12px lift + fade over 0.7s, started just before entering view */
+.js .reveal{opacity:0;transform:translateY(12px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
 .js .reveal.in{opacity:1;transform:none}
-.js .reveal.settled{transition:opacity .3s var(--ease),transform .3s var(--ease);transition-delay:0s}
-.js .stagger>*{opacity:0;transform:translateY(32px);transition:opacity .85s var(--ease),transform .85s var(--ease);transition-delay:calc(var(--i,0) * 100ms)}
-/* text blocks: the block lifts, and its paragraphs follow 0.1s apart */
-.js .reveal.cascade>*{opacity:0;transform:translateY(24px);transition:opacity .85s var(--ease),transform .85s var(--ease);transition-delay:calc(var(--d,0s) + var(--i,0) * 100ms)}
-.js .reveal.cascade.in>*{opacity:1;transform:none}
+.js .reveal.settled{transition:none}
+.js .stagger>*{opacity:0;transform:translateY(12px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:calc(var(--i,0) * 50ms)}
 .js .stagger.in>*{opacity:1;transform:none}
-/* about photo: plain fade with a very gentle 1.03 to 1 settle, then stays still */
+/* about photo: the photo fades as part of its block, then stays still */
 .about-photo{overflow:hidden}
-.js .about-photo.reveal{opacity:1;transform:none}
-.js .about-photo.reveal img{opacity:0;transform:scale(1.03);transition:opacity .9s var(--ease) var(--d,0s),transform .9s var(--ease) var(--d,0s)}
-.js .about-photo.reveal.in img{opacity:1;transform:none}
-/* award photo: plain fade */
-.js .about-copy.reveal .award img{opacity:0;transition:opacity .9s var(--ease) calc(var(--d,0s) + .3s)}
-.js .about-copy.reveal.in .award img{opacity:1}
-/* section headers: short brass rule draws in */
+/* section headers: short brass rule draws in with the block */
 .reveal>.kicker:before{content:"";display:inline-block;width:28px;height:1px;background:var(--brass);vertical-align:middle;margin:-2px 12px 0 0;transform-origin:0 50%}
-.js .reveal>.kicker:before{transform:scaleX(0);transition:transform .9s var(--ease) calc(var(--d,0s) + .3s)}
+.js .reveal>.kicker:before{transform:scaleX(0);transition:transform .6s var(--ease)}
 .js .reveal.in>.kicker:before{transform:none}
 
 /* header: soft background + shadow fade in on scroll (pseudo-element opacity only) */
@@ -285,10 +272,9 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-sh
 /* buttons */
 .head-cta,.mbar .btn{transition:transform .2s var(--ease)}
 @media (hover:hover){
-  .btn:hover:not(:disabled),.head-cta:hover{transform:translateY(-2px) scale(1.02)}
-  .choice button:hover{transform:translateY(-1px)}
+  .btn:hover:not(:disabled),.head-cta:hover{transform:scale(1.02)}
 }
-.btn:active:not(:disabled),.head-cta:active,.choice button:active,.est-tabs button:active{transform:translateY(0) scale(.98);transition-duration:.08s}
+.btn:active:not(:disabled),.head-cta:active,.choice button:active,.est-tabs button:active{transform:scale(.98);transition-duration:.08s}
 .est-tabs button{transition:transform .2s var(--ease)}
 
 /* cards: soft border highlight + elevation, opacity only */
@@ -297,8 +283,8 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-sh
 .aside-card.card-hover{transition:transform .3s var(--ease)}
 @media (hover:hover){
   .card-hover:hover:after{opacity:1}
-  .aside-card.card-hover:hover{transform:translateY(-4px)}
-  .js .estimator.card-hover.settled:hover,.no-js .estimator.card-hover:hover{transform:translateY(-4px)}
+  .aside-card.card-hover:hover{transform:translateY(-2px)}
+  .js .estimator.card-hover.settled:hover,.no-js .estimator.card-hover:hover{transform:translateY(-2px)}
 }
 
 /* calculator tab indicator: glides with translate + scale, never width/left */
@@ -311,8 +297,8 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-sh
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*:before,*:after{animation:none!important;transition:none!important}
-  .js .reveal,.js .stagger>*,.js .reveal>.kicker:before,.js .reveal.cascade>*{opacity:1!important;transform:none!important}
-  .js .about-photo.reveal img,.js .about-copy.reveal .award img,.hero-media img{opacity:1!important;transform:none!important}
+  .js .reveal,.js .stagger>*,.js .reveal>.kicker:before{opacity:1!important;transform:none!important}
+  .hero-media img{opacity:1!important;transform:none!important}
   .card-hover:hover,.aside-card.card-hover:hover{transform:none!important}
   .btn:hover,.btn:active,.head-cta:hover,.head-cta:active,.choice button:hover,.choice button:active,.est-tabs button:active,
   .link-arrow:hover:after,.link-cols a:hover:after,.offer-list li:hover .go{transform:none!important}
