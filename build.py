@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, 'public')
 SITE_URL = os.environ.get('SITE_URL', 'https://financial-freedom-network.vercel.app').rstrip('/')
 BIZ = 'Financial Freedom Network'
-AGENT = 'Yemi Laderera'
+AGENT = 'Yemi Fasheun'
 cfg = open(os.path.join(ROOT, 'site-config.js')).read()
 PHONE = re.search(r'PHONE:\s*"([^"]*)"', cfg).group(1).strip()
 _d = re.sub(r'\D', '', PHONE)
@@ -287,7 +287,7 @@ def process_block():
 PRODUCTS = [
  dict(slug='indexed-universal-life', name='Indexed Universal Life', short='IUL', og='og-iul.jpg', est='est-life',
   title='Indexed Universal Life Insurance (IUL) in NC, MD and TX | Financial Freedom Network',
-  desc='Permanent life insurance with cash value tied to a market index and a floor against market losses. Get a free IUL review from Yemi Laderera, licensed in NC, MD and TX.',
+  desc='Permanent life insurance with cash value tied to a market index and a floor against market losses. Get a free IUL review from Yemi Fasheun, licensed in NC, MD and TX.',
   h1='Indexed Universal Life, explained without the sales pitch.',
   lede='Permanent life insurance for your family, plus cash value that can grow with a market index. Here is how it works, who it fits, and what to watch for.',
   body=[('What an IUL policy is', ['An Indexed Universal Life policy is permanent life insurance. As long as the policy stays funded, it pays a death benefit to your family whenever you pass, not just during a set term.',
@@ -301,7 +301,7 @@ PRODUCTS = [
        ('Do I need a medical exam?', 'Often, yes, especially for larger amounts. Some insurers offer simplified underwriting for smaller policies.')]),
  dict(slug='final-expense', name='Final Expense', short='FE', og='og-final-expense.jpg', est='est-fe',
   title='Final Expense Insurance in NC, MD and TX | Burial Insurance | Financial Freedom Network',
-  desc='Simple whole life coverage for funeral and end of life costs, often with no medical exam. Free final expense quotes from Yemi Laderera, licensed in NC, MD and TX.',
+  desc='Simple whole life coverage for funeral and end of life costs, often with no medical exam. Free final expense quotes from Yemi Fasheun, licensed in NC, MD and TX.',
   h1='Final expense coverage, so your family is not left with the bill.',
   lede='A smaller, simpler life insurance policy meant to cover funeral costs, medical bills and other end of life expenses. Many plans need no medical exam.',
   body=[('What final expense insurance covers', ['Final expense insurance is usually a small whole life policy, often between about $5,000 and $25,000. The money goes to your beneficiary, who can use it for the funeral, burial or cremation, outstanding medical bills, or anything else that is left.',
@@ -315,7 +315,7 @@ PRODUCTS = [
        ('Is there a waiting period?', 'Guaranteed issue plans often have a graded benefit period, commonly two years. Simplified issue plans may pay the full benefit right away if you qualify.')]),
  dict(slug='annuities', name='Annuities', short='ANN', og='og-annuities.jpg', est='est-ann',
   title='Annuities for Retirement Income in NC, MD and TX | Financial Freedom Network',
-  desc='Turn savings into dependable retirement income. Compare fixed, fixed indexed and income annuities with Yemi Laderera, licensed in NC, MD and TX. Free review.',
+  desc='Turn savings into dependable retirement income. Compare fixed, fixed indexed and income annuities with Yemi Fasheun, licensed in NC, MD and TX. Free review.',
   h1='Retirement income you can count on every month.',
   lede='An annuity turns part of your savings into income from an insurance company, either now or later. Here is how the main types differ and when each one makes sense.',
   body=[('How an annuity works', ['You give an insurance company a lump sum or a series of payments. In return, the insurer grows that money tax deferred and pays it back to you as income, for a set number of years or for the rest of your life.']),
@@ -584,7 +584,7 @@ def build():
     # state pages
     for slug, name, ab in STATES:
         info = STATE_INFO[name]; path = '/' + slug
-        faq = [(f'Is Yemi Laderera licensed in {name}?', f'Yes. {AGENT} is licensed to sell life insurance and annuities in {name}. You can verify any agent\'s license through the {info["reg"]}.'),
+        faq = [(f'Is Yemi Fasheun licensed in {name}?', f'Yes. {AGENT} is licensed to sell life insurance and annuities in {name}. You can verify any agent\'s license through the {info["reg"]}.'),
                (f'Can you help me if I live in a small town in {name}?', f'Yes. Everything can be handled by phone and online, so it does not matter where in {name} you live.'),
                ('Is my policy protected if an insurance company fails?', f'{name} has the {info["gua"]}, which provides protection up to limits set by state law if a member insurer becomes insolvent. Limits and conditions apply.'),
                ('Do I get time to review my policy after it arrives?', 'Yes. Every state requires a free look period after the policy is delivered, so you can review it and cancel for a refund. The length depends on the state and the type of policy.')]

@@ -147,6 +147,45 @@
     if(formEl){e.preventDefault();selectGoal(estimate.product);$('quote').scrollIntoView({behavior:SB});}
   })});
 
+  /* ---------- lead delivery ----------
+     When FFN_CONFIG.FORM_KEY (FormSubmit's random alias, never the email itself) is set,
+     the visitor's browser posts the lead straight to FormSubmit. While it is empty,
+     the form keeps using the /api/lead serverless function. */
+  var LEAD_STATES={'North Carolina':'NC','Maryland':'MD','Texas':'TX'};
+  var LEAD_SHORT={'Indexed Universal Life':'IUL','Final Expense':'Final Expense','Annuities':'Annuity','Not sure yet':'Undecided'};
+  function leadUtm(u){if(!u||typeof u!=='object')return '';
+    return ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','fbclid'].filter(function(k){return u[k]})
+      .map(function(k){return k.replace('utm_','')+'='+String(u[k]).slice(0,120)}).join(', ');}
+  function leadPayload(b){
+    var ft=b.firstTouch||{},lt2=b.lastTouch||{},cu=b.currentUtm||{};
+    var src=cu.utm_source||(lt2.utm&&lt2.utm.utm_source)||(ft.utm&&ft.utm.utm_source)||
+      (ft.referrer&&ft.referrer!=='(direct)'?((String(ft.referrer).match(/^https?:\/\/([^/]+)/)||[])[1]||''):'')||'direct';
+    var sig=[];if(b.estimate)sig.push('used calculator');if(b.notes)sig.push('left notes');if(/^any/i.test(b.bestTime))sig.push('call any time');
+    var pri=sig.length>=2?'HOT':sig.length===1?'WARM':'NEW';
+    var tag=pri+' | '+(LEAD_SHORT[b.interest]||b.interest||'Undecided')+' | '+LEAD_STATES[b.state]+' | '+((b.bestTime||'').split(' ')[0]||'Any');
+    var when=new Date().toLocaleString('en-US',{timeZone:'America/New_York',dateStyle:'medium',timeStyle:'short'})+' ET';
+    return {_subject:'New lead ['+tag+'] '+b.name+', source: '+src,_template:'table',_captcha:'false',
+      'Lead tag':tag+(sig.length?' ('+sig.join(', ')+')':''),'Name':b.name,'Phone':b.phone,email:b.email,'State':b.state,
+      'Interested in':b.interest||'Not given','Best time to call':b.bestTime,'Notes':b.notes||'(none)',
+      'Calculator result':b.estimate||'(did not use calculator)','Source':src,
+      'Campaign (this visit)':leadUtm(cu)||'(none)','Campaign (last tagged visit)':leadUtm(lt2.utm)||'(none)',
+      'Campaign (first visit)':leadUtm(ft.utm)||'(none)','First landing page':ft.landing||'(unknown)',
+      'Referrer (first visit)':ft.referrer||'(direct)','First visit':ft.at||'(unknown)','Submitted from page':b.page,
+      'Submitted at':when,'Visitor timezone':b.tz,'Contact consent':'YES, checked box: '+b.consentText};
+  }
+  function sendLead(b){
+    var key=((w.FFN_CONFIG||{}).FORM_KEY||'').trim();
+    if(!key){
+      return fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})
+        .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok&&!!j.ok}})});
+    }
+    if(b.company)return Promise.resolve({ok:true}); // honeypot: quietly drop bots
+    if(!LEAD_STATES[b.state])return Promise.resolve({ok:false});
+    return fetch('https://formsubmit.co/ajax/'+encodeURIComponent(key),{method:'POST',
+      headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(leadPayload(b))})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok&&String(j.success)==='true'}})});
+  }
+
   /* ---------- quote funnel ---------- */
   if(!formEl)return;
   var goal='',started=false;
@@ -182,10 +221,9 @@
       company:$('company').value,page:location.pathname+location.search,
       firstTouch:first,lastTouch:lt,currentUtm:lastUtm,estimate:estimate?estimate.summary:'',
       tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'')};
-    fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
-    .then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {ok:r.ok,j:j}})})
+    sendLead(data)
     .then(function(res){
-      if(!res.ok||!res.j.ok)throw new Error('failed');
+      if(!res.ok)throw new Error('failed');
       [1,2,3].forEach(function(i){$('step'+i).classList.add('hidden')});
       $('stepnote').textContent='Sent';$('bar').style.transform='scaleX(1)';$('done').classList.remove('hidden');replay($('done'));
       $('doneName').textContent=name.split(/\s+/)[0];
