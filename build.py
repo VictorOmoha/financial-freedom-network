@@ -453,7 +453,7 @@ def build():
     </div>
     <figure class="hero-photo hero-media">
       <img src="/images/yemi-hero.jpg" alt="{AGENT}, {BIZ}" width="900" height="1126" fetchpriority="high">
-      <figcaption><strong>{AGENT}</strong><span>{BIZ}</span></figcaption>
+      <figcaption><strong>{AGENT}</strong><span>Licensed Financial Professional</span></figcaption>
     </figure>
   </section>
   <div class="strip"><div class="shell strip-row"><span>Licensed in North Carolina, Maryland and Texas</span><span>Free, no-obligation review</span><span>You hear back from Yemi directly</span></div></div>
@@ -649,7 +649,7 @@ def build():
       <p class="lede">I'm {AGENT} of {BIZ}. Answer three short questions and I will call you at the time you choose with plain, side by side options. No cost and no obligation.</p>
       <div class="hero-actions"><a class="btn" href="#quote">Start my quote</a><a class="btn ghost hidden" data-call href="#">Call <span data-phone-text></span></a></div>
     </div>
-    <figure class="hero-photo hero-media" style="max-width:420px;justify-self:end"><img src="/images/yemi-hero.jpg" alt="{AGENT}" width="900" height="1126" fetchpriority="high"><figcaption><strong>{AGENT}</strong><span>{BIZ}</span></figcaption></figure>
+    <figure class="hero-photo hero-media" style="max-width:420px;justify-self:end"><img src="/images/yemi-hero.jpg" alt="{AGENT}" width="900" height="1126" fetchpriority="high"><figcaption><strong>{AGENT}</strong><span>Licensed Financial Professional</span></figcaption></figure>
   </section>
 ''' + quote_section('Start here.') + foot()
     write('quote.html', h); pages.append(('/quote', '0.9'))
