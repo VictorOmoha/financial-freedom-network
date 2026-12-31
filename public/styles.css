@@ -57,7 +57,7 @@ figure{margin:0}
 .nav a{padding:14px 12px;text-decoration:none}
 .nav a[aria-current],.nav a:hover{text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
 .head-call{text-decoration:none;white-space:nowrap}
-.head-cta.btn{min-height:44px;padding:10px 20px}
+.head-cta.btn{flex:none;min-height:44px;padding:10px 20px;white-space:nowrap}
 .menu-btn{display:none}
 /* light header over the dark opening */
 body:has(.hero) .site-head:not(.scrolled){color:var(--bone)}
@@ -390,8 +390,9 @@ details[open]::details-content{height:auto;opacity:1}
   .ans p{padding-right:0}.track{min-height:330px}
   .scene{aspect-ratio:1/1.4}.scene .studio img{height:96%;bottom:4%}.glass{bottom:5%;width:86%;padding:18px 20px;font-size:19px}.g1 p+p{margin-top:9px;padding-top:9px}
 }
+@media(max-width:620px){.head-cta.btn{display:none}.menu-btn{margin-left:auto}}
 @media(max-width:460px){
-  .head-cta.btn{display:none}.menu-btn{margin-left:auto}.wordmark{font-size:18px;gap:10px;white-space:normal}.mark{width:40px;height:40px;padding:11px 8px 8px}
+  .wordmark{font-size:18px;gap:10px;white-space:normal}.mark{width:40px;height:40px;padding:11px 8px 8px}
   .est-grid{grid-template-columns:minmax(0,1fr)}.choice button{font-size:18.5px;padding:12px 14px}
   .actions .btn:not(.line){width:100%}.t3{font-size:12px}
 }
