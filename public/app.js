@@ -2,7 +2,7 @@
   var d=document,w=window,CFG=w.FFN_CONFIG||{};
   d.documentElement.classList.add('js');
   var RM=w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var SB=(RM||d.documentElement.classList.contains('static-page'))?'auto':'smooth';
+  var SB=RM?'auto':'smooth';
   function replay(el,cls){if(!el||RM)return;cls=cls||'view-in';el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
   var $=function(id){return d.getElementById(id)};
   var yr=$('yr');if(yr)yr.textContent=new Date().getFullYear();
@@ -19,7 +19,7 @@
   }
 
 
-  /* ---------- mobile menu: plain open and close, no animation ---------- */
+  /* ---------- mobile menu ---------- */
   var mb=d.querySelector('.menu-btn'),root=d.documentElement;
   if(mb){
     function setMenu(open){root.classList.toggle('menu-open',open);mb.setAttribute('aria-expanded',open?'true':'false')}
@@ -37,7 +37,7 @@
   /* ---------- analytics helper (Vercel Web Analytics custom events) ---------- */
   function track(name,data){try{if(w.va)w.va('event',{name:name,data:data||{}})}catch(e){}}
 
-  /* ---------- header + reveal motion ---------- */
+  /* ---------- header + motion ---------- */
   /* Header state from a top sentinel (no per-frame scroll work). */
   var head=d.querySelector('.site-head');
   if(head&&'IntersectionObserver' in w){
@@ -46,24 +46,47 @@
     d.body.insertBefore(sen,d.body.firstChild);
     new IntersectionObserver(function(es){head.classList.toggle('scrolled',!es[0].isIntersecting)}).observe(sen);
   }
-  /* Reveal once, starting just before an element enters the viewport, so it has
-     finished by the time it is read. Elements entering together stagger 0.05s (max 4). */
-  d.querySelectorAll('.stagger').forEach(function(g){[].forEach.call(g.children,function(c,i){c.style.setProperty('--i',Math.min(i,3))})});
-  var rv=[].slice.call(d.querySelectorAll('.reveal,.stagger'));
-  function settle(t){setTimeout(function(){t.classList.add('settled');t.style.removeProperty('--d')},1000)}
-  if(RM||!('IntersectionObserver' in w)){rv.forEach(function(el){el.classList.add('in','settled')})}
+  /* .rv         fades up once, just as it enters the screen
+     .ws         a heading whose words arrive one after another
+     [data-play] replays its drawing each time it comes back into view (class .go)
+     Observers only, no scroll listeners, so scrolling is never waiting on a script. */
+  var all=function(q){return [].slice.call(d.querySelectorAll(q))};
+  var rv=all('.rv,.ws'),plays=all('[data-play]');
+  if(RM||!('IntersectionObserver' in w)){rv.forEach(function(el){el.classList.add('in')});plays.forEach(function(el){el.classList.add('go')})}
   else{
-    var io=new IntersectionObserver(function(es){var n=0;
-      es.forEach(function(e){
-        var el=e.target;
-        if(!e.isIntersecting&&e.boundingClientRect.top>0)return;
-        if(el.classList.contains('reveal')&&e.isIntersecting&&e.boundingClientRect.top>0){el.style.setProperty('--d',(Math.min(n,3)*0.05).toFixed(2)+'s');n++}
-        el.classList.add('in');io.unobserve(el);settle(el);
-      });
-    },{threshold:0,rootMargin:'0px 0px 15% 0px'});
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.isIntersecting||e.boundingClientRect.top<0){e.target.classList.add('in');io.unobserve(e.target)}
+    })},{rootMargin:'0px 0px -8% 0px'});
     rv.forEach(function(el){io.observe(el)});
+    var po=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.intersectionRatio>=.35)e.target.classList.add('go');else if(!e.isIntersecting)e.target.classList.remove('go');
+    })},{threshold:[0,.35]});
+    plays.forEach(function(el){po.observe(el)});
   }
-  /* About section has no reveal (always visible); its photos load eagerly with async decode. */
+
+  /* how it works: steps advance on their own until the visitor picks one */
+  var path=d.querySelector('.path');
+  if(path){
+    var stepTimer=0,picked=false,lis=all('.path [data-stop]');
+    var at=function(n){path.setAttribute('data-at',n);lis.forEach(function(li){var on=li.getAttribute('data-stop')==n;li.classList.toggle('on',on);li.querySelector('button').setAttribute('aria-expanded',on)})};
+    at(1);
+    lis.forEach(function(li){li.querySelector('button').addEventListener('click',function(){picked=true;clearInterval(stepTimer);at(+li.getAttribute('data-stop'))})});
+    if(!RM&&'IntersectionObserver' in w){new IntersectionObserver(function(es){
+      clearInterval(stepTimer);if(picked||!es[0].isIntersecting)return;
+      stepTimer=setInterval(function(){at(+path.getAttribute('data-at')%3+1)},4200);
+    },{threshold:.3}).observe(path)}
+  }
+
+  /* opening photo: figure and light drift apart slightly with the mouse (desktop only) */
+  var hero=d.querySelector('.hero');
+  if(hero&&!RM&&w.matchMedia('(hover:hover) and (pointer:fine)').matches){
+    var layers=[[hero.querySelector('.light'),26],[hero.querySelector('.studio img'),-9]],tick=0;
+    layers.forEach(function(l){l[0].style.transition='translate 1.2s cubic-bezier(.16,1,.3,1)'});
+    hero.addEventListener('pointermove',function(e){
+      if(tick)return;var x=e.clientX/w.innerWidth-.5;
+      tick=requestAnimationFrame(function(){tick=0;layers.forEach(function(l){l[0].style.translate='calc(-50% + '+(x*l[1]*2).toFixed(1)+'px) 0'})});
+    },{passive:true});
+  }
 
   /* ---------- sticky mobile bar: appears after the first screen, hides over the form ---------- */
   var bar=d.querySelector('.mbar'),formEl=$('leadForm'),formVisible=false,pastTop=false;
@@ -103,19 +126,43 @@
   var tabsEl=d.querySelector('.est-tabs'),ind=tabsEl&&tabsEl.querySelector('.tab-ind');
   function placeInd(){
     if(!ind)return;var b=tabsEl.querySelector('button.on');if(!b)return;
-    var row=getComputedStyle(tabsEl).flexDirection==='row',x=b.offsetLeft,y=b.offsetTop,bw=b.offsetWidth,bh=b.offsetHeight;
-    ind.style.transform=row?'translate('+x+'px,'+(y+bh-2)+'px) scale('+(bw/100)+',0.02)':'translate('+x+'px,'+y+'px) scale(0.02,'+(bh/100)+')';
+    ind.style.width=b.offsetWidth+'px';ind.style.height=b.offsetHeight+'px';
+    ind.style.transform='translate('+b.offsetLeft+'px,'+b.offsetTop+'px)';
   }
   if(ind){placeInd();requestAnimationFrame(function(){requestAnimationFrame(function(){ind.classList.add('ready')})});
     w.addEventListener('resize',placeInd);if(d.fonts&&d.fonts.ready)d.fonts.ready.then(placeInd);w.addEventListener('load',placeInd)}
   function round(n,step){return Math.max(0,Math.ceil(n/step)*step)}
+  /* numbers count to their new value; the final text is always exact */
+  var shown={};
+  function roll(id,vals,fmt){
+    var el=$(id),from=shown[id]||vals.map(function(){return 0}),t0=0;
+    if(el._r)cancelAnimationFrame(el._r);
+    if(RM||d.hidden){shown[id]=vals;el.textContent=fmt(vals);return}
+    (function step(t){
+      if(!t0&&t)t0=t;var k=t?Math.min(1,(t-t0)/650):0,q=1-Math.pow(1-k,4);
+      shown[id]=vals.map(function(v,i){return from[i]+(v-from[i])*q});
+      el.textContent=fmt(k<1?shown[id]:vals);if(k<1)el._r=requestAnimationFrame(step);
+    })(0);
+  }
+  function bars(id,rows){
+    var box=$(id);if(!box)return;var top=Math.max.apply(null,rows.map(function(x){return x[1]}).concat(1));
+    rows.forEach(function(x,i){
+      var b=box.children[i];
+      if(!b){b=d.createElement('div');b.innerHTML='<span></span><span></span><u><i></i></u>';box.appendChild(b)}
+      b.className='bar'+(x[2]?' minus':'');b.children[0].textContent=x[0];b.children[1].textContent=(x[2]&&x[1]?'\u2212':'')+money(x[1]);
+      b.querySelector('i').style.setProperty('--v',(x[1]/top).toFixed(4));
+    });
+    while(box.children.length>rows.length)box.removeChild(box.lastChild);
+  }
+  var one=function(v){return money(v[0])};
   function calc(){
     var active=d.querySelector('.est-panel.on');if(!active)return;
     var id=active.id,out,txt,prod;
     if(id==='est-life'){
       var need=num('e_income')*num('e_years')+num('e_debt')+num('e_kids')*num('e_edu')+num('e_final')-num('e_have')-num('e_savings');
       out=round(need,5000);prod='Indexed Universal Life';
-      $('r_life').textContent=money(out);
+      roll('r_life',[out],one);
+      bars('b_life',[['Income',num('e_income')*num('e_years')],['Mortgage and debts',num('e_debt')],['School',num('e_kids')*num('e_edu')],['Final expenses',num('e_final')],['Coverage and savings you have',num('e_have')+num('e_savings'),1]]);
       txt='Life insurance need estimate: '+money(out)+' (income '+money(num('e_income'))+' x '+num('e_years')+' yrs, debts '+money(num('e_debt'))+', '+num('e_kids')+' kids x '+money(num('e_edu'))+', final '+money(num('e_final'))+', minus coverage '+money(num('e_have'))+' and savings '+money(num('e_savings'))+')';
     } else if(id==='est-fe'){
       var t=(d.querySelector('input[name=fe_type]:checked')||{}).value||'burial';
@@ -123,13 +170,16 @@
       var extra=num('f_bills')+(t==='burial'?num('f_plot'):0);
       var low=round(base+extra,1000),high=round((base+extra)*1.25,1000);
       out=low;prod='Final Expense';
-      $('r_fe').textContent=money(low)+' to '+money(high);
+      roll('r_fe',[low,high],function(v){return money(v[0])+' to '+money(v[1])});
+      var fr=[[t==='burial'?'Funeral and burial':'Funeral with cremation',base]];if(t==='burial')fr.push(['Plot and headstone',num('f_plot')]);
+      fr.push(['Medical bills or debts',num('f_bills')]);bars('b_fe',fr);
       txt='Final expense estimate: '+money(low)+' to '+money(high)+' ('+t+', other costs '+money(extra)+')';
     } else {
       var gap=Math.max(0,num('a_want')-num('a_ss')-num('a_pension'));
       var total=gap*12*num('a_years');
       out=total;prod='Annuities';
-      $('r_gap').textContent=money(gap)+' / month';
+      roll('r_gap',[gap],function(v){return money(v[0])+' / month'});
+      bars('b_ann',[['Income you want',num('a_want')],['Social Security',num('a_ss')],['Pension or other',num('a_pension')],['Gap to fill',gap]]);
       $('r_gap_total').textContent=money(total);
       txt='Retirement income gap estimate: '+money(gap)+'/month, about '+money(total)+' over '+num('a_years')+' years before growth';
     }
@@ -189,7 +239,7 @@
   /* ---------- quote funnel ---------- */
   if(!formEl)return;
   var goal='',started=false;
-  function selectGoal(v){goal=v;d.querySelectorAll('#goal button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-v')===v)})}
+  function selectGoal(v){goal=v;d.querySelectorAll('#goal button').forEach(function(x){var on=x.getAttribute('data-v')===v;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}
   d.querySelectorAll('#goal button').forEach(function(b){b.addEventListener('click',function(){selectGoal(b.getAttribute('data-v'));$('err1').textContent='';start()})});
   var preP=qs.get('product')||formEl.getAttribute('data-product');
   if(preP){d.querySelectorAll('#goal button').forEach(function(b){if(b.getAttribute('data-v').toLowerCase()===preP.toLowerCase())selectGoal(b.getAttribute('data-v'))})}
@@ -197,8 +247,10 @@
   var preS=formEl.getAttribute('data-state');if(preS)$('state').value=preS;
   function start(){if(!started){started=true;track('Quote started',{page:location.pathname})}}
   formEl.addEventListener('focusin',start);
-  function show(n){[1,2,3].forEach(function(i){$('step'+i).classList.toggle('hidden',i!==n)});
-    replay($('step'+n));$('bar').style.transform='scaleX('+(n/3)+')';$('stepnote').textContent='Step '+n+' of 3';
+  var cur=1;
+  function sunAt(n){formEl.setAttribute('data-step',n)} /* moves the progress line */
+  function show(n){var back=n<cur;cur=n;[1,2,3].forEach(function(i){$('step'+i).classList.toggle('hidden',i!==n)});
+    $('step'+n).classList.remove('view-in','view-back');replay($('step'+n),back?'view-back':'view-in');sunAt(n);$('stepnote').textContent='Step '+n+' of 3';
     var f=$('step'+n).querySelector('input,select,button');if(f&&n>1)f.focus({preventScroll:true});}
   $('next1').addEventListener('click',function(){
     if(!goal){$('err1').textContent='Please choose what you are interested in.';return}
@@ -225,7 +277,7 @@
     .then(function(res){
       if(!res.ok)throw new Error('failed');
       [1,2,3].forEach(function(i){$('step'+i).classList.add('hidden')});
-      $('stepnote').textContent='Sent';$('bar').style.transform='scaleX(1)';$('done').classList.remove('hidden');replay($('done'));
+      $('stepnote').textContent='Sent';sunAt(4);$('done').classList.remove('hidden');replay($('done'));
       $('doneName').textContent=name.split(/\s+/)[0];
       var bt=data.bestTime.split(' ')[0].toLowerCase();
       $('doneTime').textContent=bt==='any'?'at the first available time':'in the '+bt;

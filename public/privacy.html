@@ -15,25 +15,27 @@
 <meta property="og:image" content="https://financial-freedom-network.vercel.app/images/og/og-default.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0f1b2d">
+<meta name="theme-color" content="#0f0f0f">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrumentsans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
-<script>var h=document.documentElement;h.classList.remove('no-js');h.classList.add('js')</script>
+<script>var h=document.documentElement;h.classList.remove('no-js');h.classList.add('js');try{if(location.pathname==='/'&&!location.hash&&!sessionStorage.ffn_intro){h.classList.add('intro');sessionStorage.ffn_intro=1}}catch(e){}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "InsuranceAgency", "name": "Financial Freedom Network", "url": "https://financial-freedom-network.vercel.app/", "image": "https://financial-freedom-network.vercel.app/images/yemi-hero.jpg", "description": "Life insurance, final expense coverage and annuities for families in North Carolina, Maryland and Texas.", "areaServed": [{"@type": "State", "name": "North Carolina"}, {"@type": "State", "name": "Maryland"}, {"@type": "State", "name": "Texas"}], "employee": {"@type": "Person", "name": "Yemi Fasheun", "jobTitle": "Licensed insurance agent"}, "knowsAbout": ["Indexed Universal Life insurance", "Final expense insurance", "Annuities"], "telephone": "+18327945177"}</script>
 </head>
 <body>
+<div class="curtain" aria-hidden="true"><svg class="mark" viewBox="0 0 48 30" aria-hidden="true"><path class="m1" d="M2 28a22 22 0 0 1 44 0z"/><path class="m2" d="M9 28a15 15 0 0 1 30 0z"/><path class="m3" d="M16 28a8 8 0 0 1 16 0z"/></svg><span>Financial Freedom Network</span></div>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="shell head-row">
-    <a class="wordmark" href="/">Financial Freedom<span>Network</span></a>
+    <a class="wordmark" href="/"><svg class="mark" viewBox="0 0 48 30" aria-hidden="true"><path class="m1" d="M2 28a22 22 0 0 1 44 0z"/><path class="m2" d="M9 28a15 15 0 0 1 30 0z"/><path class="m3" d="M16 28a8 8 0 0 1 16 0z"/></svg><span>Financial Freedom <em>Network</em></span></a>
     <nav class="nav" id="mainNav" aria-label="Main"><a href="/">Home</a><a href="/coverage">Coverage</a><a href="/about">About</a><a href="/estimate">Calculator</a><a href="/faq">FAQ</a></nav>
-    <a class="head-call" data-call href="tel:+18327945177">Call <span data-phone-text>(832) 794-5177</span></a>
-    <a class="head-cta" href="/quote">Get my quote</a>
+    <a class="head-call" data-call href="tel:+18327945177"><span class="sr">Call </span><span data-phone-text>(832) 794-5177</span></a>
+    <a class="head-cta btn" href="/quote">Get my quote</a>
     <button class="menu-btn" type="button" aria-controls="mainNav" aria-expanded="false"><span class="menu-open-label">Menu</span><span class="menu-close-label">Close</span></button>
   </div>
 </header>
-<main>
+<main id="main">
 <div class="policy">
   <h1>Privacy Policy</h1>
   <p class="small">Last updated December 28, 2026</p>
@@ -60,9 +62,9 @@
 </div></main>
 <footer class="site-foot">
   <div class="shell foot-grid">
-    <div><a class="wordmark light" href="/">Financial Freedom<span>Network</span></a>
+    <div><a class="wordmark light" href="/"><svg class="mark" viewBox="0 0 48 30" aria-hidden="true"><path class="m1" d="M2 28a22 22 0 0 1 44 0z"/><path class="m2" d="M9 28a15 15 0 0 1 30 0z"/><path class="m3" d="M16 28a8 8 0 0 1 16 0z"/></svg><span>Financial Freedom <em>Network</em></span></a>
       <p>Yemi Fasheun<br>Licensed in North Carolina, Maryland and Texas</p>
-      <p><a class="" data-call href="tel:+18327945177" style="color:#fff;text-decoration:none"><span data-phone-text>(832) 794-5177</span></a></p></div>
+      <p><a class="foot-call" data-call href="tel:+18327945177"><span data-phone-text>(832) 794-5177</span></a></p></div>
     <div class="foot-links"><strong>Pages</strong><a href="/">Home</a><a href="/coverage">Coverage</a><a href="/about">About Yemi</a><a href="/estimate">Coverage calculator</a><a href="/faq">FAQ</a><a href="/quote">Request a quote</a></div>
     <div class="foot-links"><strong>Coverage</strong><a href="/indexed-universal-life">Indexed Universal Life</a><a href="/final-expense">Final Expense</a><a href="/annuities">Annuities</a></div>
     <div class="foot-links"><strong>States</strong><a href="/north-carolina">North Carolina</a><a href="/maryland">Maryland</a><a href="/texas">Texas</a><a href="/privacy">Privacy policy</a></div>
@@ -77,7 +79,7 @@
   <a class="btn" href="/quote">Get my quote</a>
 </div>
 <script src="/site-config.js"></script>
-<script src="/app.js" defer></script>
+<script src="/app.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 </body>

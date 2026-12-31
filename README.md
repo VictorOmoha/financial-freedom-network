@@ -26,6 +26,17 @@ public/             Built site (what Vercel serves)
 vercel.json         Output directory, clean URLs and headers
 ```
 
+## Design
+
+Quiet and editorial: white, near-black and stone, with one rust accent. Headlines are Newsreader (light), labels are Instrument Sans, both self-hosted.
+
+- Colors and type are the variables at the top of `styles.css`
+- Photos do the work: `studio()` in `build.py` lights the cut-out portrait (`images/yemi-cutout.webp`) against a dark background
+- Each product has a small drawing that shows how it works: `fig_iul`, `fig_fe`, `fig_ann`. The fine-line sunrise is `rays()`
+- Motion uses transform and opacity only, with no scroll listeners, so scrolling stays smooth. Add `class="ws"` with `words()` to bring a heading in word by word, `class="rv"` to fade something up once, or `data-play` to replay a drawing each time it comes into view
+- The black opening shows once per visit, on the home page only
+- Visitors who ask for reduced motion get a still version of every page
+
 ## Build
 
 ```
